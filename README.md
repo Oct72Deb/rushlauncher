@@ -1,267 +1,312 @@
-<p align="center">
+ <p align="center">
   <img width="300" height="80" alt="RushLauncher" src="https://github.com/user-attachments/assets/60723459-9d94-48f2-b413-8f5a5d927254" />
 </p>
 
-<h2 align="center">RushLauncher — Port para PC de ONRUSH™</h2>
+<h2 align="center">RushLauncher — ONRUSH™ PC Port</h2>
 
 <p align="center">
-  <b>Port não oficial para PC do ONRUSH™ (Xbox One, versão final 1.80.100.100).</b><br>
-  Roda o jogo nativamente no Windows x64 com Direct3D 12, a partir da sua própria cópia.
+  <b>An unofficial PC port of ONRUSH™ (Xbox One, final version 1.80.100.100).</b><br>
+  Runs the game natively on Windows x64 using Direct3D 12, from your own copy of the game.
 </p>
 
 <p align="center">
   <a href="https://github.com/defaultdotcfg/rushlauncher/releases/latest">Download</a> ·
-  <a href="#início-rápido">Início rápido</a> ·
-  <a href="CHANGELOG.md">Novidades</a> ·
-  <a href="https://github.com/defaultdotcfg/rushlauncher/issues">Reportar um bug</a>
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="CHANGELOG.md">What's New</a> ·
+  <a href="https://github.com/defaultdotcfg/rushlauncher/issues">Report a Bug</a>
 </p>
 
 > [!IMPORTANT]
-> O RushLauncher **não contêm nenhum arquivo do jogo**. Para jogar, você precisa da **sua própria cópia** do pacote do jogo. Os shaders são lidos e traduzidos na sua máquina, a partir dessa cópia.
+> RushLauncher **does not include any game files**. To play, you must provide **your own copy** of the game package. Shaders are read and translated locally on your machine from that copy.
 
 > [!NOTE]
-> Este é um **projeto de hobby**, feito no meu tempo livre, **sem manutenção ativa** e **sem cronograma de atualizações**: novas versões saem quando (e se) houver tempo. Pull requests são bem-vindos, mas **provavelmente não serão revisados**.
+> This is a **hobby project**, developed in my spare time, with **no active maintenance** and **no release schedule**: new versions will be released whenever (and if) time allows. Pull requests are welcome, but **they are unlikely to be reviewed**.
 
-**Conteúdo:** [O que é](#o-que-é-o-rushlauncher) · [Destaques](#destaques) · [Download](#download) · [Início rápido](#início-rápido) · [Controles](#controles) · [Configurações](#configurações) · [Dicas](#dicas) · [Perguntas frequentes](#perguntas-frequentes-e-problemas) · [Próximos passos](#próximos-passos) · [Para desenvolvedores](#para-desenvolvedores) · [Créditos](#créditos) · [Licença](#licença) · [Aviso legal](#aviso-legal)
+**Contents:** [What is RushLauncher?](#what-is-rushlauncher) · [Features](#features) · [Download](#download) · [Quick Start](#quick-start) · [Controls](#controls) · [Settings](#settings) · [Tips](#tips) · [FAQ & Troubleshooting](#faq--troubleshooting) · [Roadmap](#roadmap) · [For Developers](#for-developers) · [Credits](#credits) · [License](#license) · [Legal Notice](#legal-notice)
 
-## O que é o RushLauncher?
+## What is RushLauncher?
 
-RushLauncher roda o executável de Xbox One do jogo direto no Windows, sem emulador. Ele substitui as bibliotecas do sistema do console por versões próprias e traduz para o Direct3D 12 do PC as chamadas gráficas e os shaders da GPU do Xbox (GCN).
+RushLauncher runs the Xbox One version of the game directly on Windows, without an emulator. It replaces the console's system libraries with custom implementations and translates the Xbox GPU's (GCN) graphics calls and shaders into Direct3D 12 for PC.
 
-O launcher cuida de tudo: prepara o jogo a partir da sua cópia, aplica o patch da versão final, traduz os shaders e abre o jogo. Veja [Como funciona](#como-funciona).
+The launcher handles everything: preparing the game from your copy, applying the required patch, translating the shaders, and launching the game. See [How It Works](#how-it-works).
 
-## Destaques
+## Features
 
-- **Nativo no Windows.** O código do jogo roda direto na CPU. Os gráficos usam Direct3D 12.
-- **Shaders preparados uma vez.** Na primeira vez, o launcher lê os shaders direto dos pacotes do jogo, traduz e compila tudo de uma vez, com uma barra de progresso. O jogo não precisa ser aberto para isso.
-- **Sem duplicar o jogo.** Os pacotes grandes (`dat\`, ~34 GB) ficam na sua cópia e são ligados por atalhos (junctions). Só ~60 MB são copiados.
-- **Versão final do jogo.** Se a sua cópia for a 1.0.64980.34, o launcher aplica o patch 1.80.100.100 sozinho.
-- **Controle ou teclado.** Controles de Xbox funcionam direto. O teclado também serve de controle, com as teclas configuráveis na aba **Controles**.
-- **Perfis.** Vários jogadores, cada um com o próprio save e as próprias horas de jogo.
-- **Playlist própria.** Suas músicas tocam no lugar da trilha do jogo, seguindo o jogo (param no carregamento e na pausa). As playlists são montadas na aba **Playlist**; no jogo, **Configurações > Playlist** escolhe entre a música do jogo e a playlist, a ordem e quais músicas tocam.
-- **Modo foto.** **F12** salva a imagem do jogo sem a interface, em PNG ou JPG. A aba **Fotos** mostra a galeria.
-- **Atualização automática.** O launcher procura novas versões no GitHub e se atualiza sozinho, mantendo configurações, saves e shaders.
-- **Discord Rich Presence (em implantação)**, idiomas do texto e da voz do jogo, e launcher em português, inglês e espanhol.
+- **Native Windows support.** The game's code runs directly on the CPU. Graphics are rendered using Direct3D 12.
+- **Shaders compiled ahead of time.** On the first run, the launcher reads shaders directly from the game packages, translates them, and compiles everything in one go, with a progress bar. You don't need to launch the game to do this.
+- **No duplicate game files.** Large packages (`dat\`, approximately 34 GB) remain in your original copy and are linked using directory junctions. Only about 60 MB of data is copied.
+- **Final game version.** If your copy is version 1.0.64980.34, the launcher automatically applies the 1.80.100.100 patch.
+- **Controller or keyboard.** Xbox controllers work out of the box. The keyboard can also be used as a controller, with configurable keys in the **Controls** tab.
+- **Multiple profiles.** Multiple players can have their own saves and playtime.
+- **Custom playlist.** Your own music plays instead of the game's soundtrack and follows the game's state (pausing during loading screens and when the game is paused). Create playlists in the **Playlist** tab. In-game, go to **Settings > Playlist** to switch between the original soundtrack and your playlist, choose the playback order, and select which tracks to play.
+- **Photo mode.** Press **F12** to capture screenshots without the HUD, in PNG or JPG format. The **Photos** tab provides access to your gallery.
+- **Automatic updates.** The launcher checks GitHub for new releases and updates itself automatically, preserving your settings, saves, and shaders.
+- **Discord Rich Presence (being implemented)**, support for the game's text and voice languages, and a launcher interface available in Portuguese, English, and Spanish.
 
 ## Download
 
-| Plataforma | Como obter | Testado em |
+| Platform | How to get it | Tested on |
 |---|---|---|
-| Windows 10/11 x64 | Zip `rushlauncher-vX.Y.Z.zip` da [última release](https://github.com/defaultdotcfg/rushlauncher/releases/latest) | Windows 11, Ryzen 7 5700, RTX 3060 12 GB |
+| Windows 10/11 x64 | Download the `rushlauncher-vX.Y.Z.zip` archive from the [latest release](https://github.com/defaultdotcfg/rushlauncher/releases/latest) | Windows 11, Ryzen 7 5700, RTX 3060 12 GB |
 
-Para conferir o zip baixado, compare o SHA-256 com o que aparece ao lado do arquivo na página da release:
+To verify the downloaded archive, compare its SHA-256 hash with the one listed next to the file on the release page:
 
 ```powershell
 Get-FileHash .\rushlauncher-vX.Y.Z.zip -Algorithm SHA256
 ```
 
-O que mudou em cada versão está no [CHANGELOG](CHANGELOG.md).
+See the [CHANGELOG](CHANGELOG.md) for details about each release.
 
-### Requisitos do sistema
+### System Requirements
 
-- Windows 10 ou 11, 64 bits.
-- GPU com Direct3D 12 (feature level 12_0) e driver atualizado.
-- A sua cópia do jogo: o pacote extraído do ONRUSH para Xbox One (a pasta com `Mount\` e `EmbeddedXvd\`). Se ela for a versão 1.0.64980.34, também a pasta do patch da versão 1.80.100.100.
-- Espaço: ~36 GB para o jogo preparado com o patch e shaders traduzidos. 
+- Windows 10 or 11, 64-bit.
+- A GPU supporting Direct3D 12 (feature level 12_0) with up-to-date drivers.
+- Your own copy of the game: the extracted ONRUSH Xbox One game package (the folder containing `Mount\` and `EmbeddedXvd\`). If your copy is version 1.0.64980.34, you will also need the 1.80.100.100 update package.
+- Storage: approximately 36 GB for the prepared game, including the patch and translated shaders.
 
-## Início rápido
+## Quick Start
 
-1. Extraia o zip nem qualquer pasta.
-2. Abra o `RushLauncher.exe` e escolha a pasta da sua cópia do jogo (o pacote extraído, com `Mount\` e `EmbeddedXvd\`).
-3. Se a cópia não estiver na versão final, o launcher pede a pasta do patch 1.80.100.100 e aplica as diferenças. Os pacotes novos são **movidos** da pasta do patch para a cópia: no mesmo disco, isso é instantâneo e não ocupa espaço extra.
-4. O launcher prepara o jogo na própria pasta: copia o executável e os arquivos pequenos, liga `dat\` e `EmbeddedXvd\` à sua cópia e cria o `onrush-pc.exe`. A sua cópia não é alterada.
-5. Aperte **JOGAR**. Na primeira vez aparece **Preparando shaders**: o launcher lê os shaders dos pacotes do jogo, traduz e compila tudo, e só então abre o jogo. Leva alguns minutos (cerca de 3 minutos numa CPU de 8 núcleos e 16 threads, mais a leitura dos pacotes) e acontece uma vez só. Ela só se repete se os pacotes do jogo mudarem ou se uma versão nova do tradutor precisar.
-6. O botão **Pular** abre o jogo na hora. O que faltou é feito no próximo JOGAR.
+1. Extract the ZIP archive to any folder.
+2. Launch `RushLauncher.exe` and select the folder containing your game copy (the extracted package with `Mount\` and `EmbeddedXvd\`).
+3. If your copy isn't already on the final version, the launcher will ask you to select the 1.80.100.100 update folder and apply the patch. New packages are **moved** from the update folder into your game copy. If both folders are on the same drive, this is instantaneous and requires no additional storage.
+4. The launcher prepares the game in its own directory: it copies the executable and smaller files, links `dat\` and `EmbeddedXvd\` to your original copy, and creates `onrush-pc.exe`. Your original game copy remains untouched.
+5. Click **PLAY**. The first time, a **Preparing shaders** screen will appear. The launcher reads the shaders from the game packages, translates and compiles them, and only then starts the game. This takes a few minutes (approximately 3 minutes on an 8-core, 16-thread CPU, plus package reading time) and normally only happens once. It will run again only if the game packages change or a new translator version is required.
+6. The **Skip** button launches the game immediately. Any unfinished preparation will be completed the next time you click **PLAY**.
 
-Pela linha de comando, `RushLauncher.exe -setup "D:\caminho\do\pacote"` prepara o jogo sem passar pela interface.
+You can also prepare the game without opening the interface using the command line:
 
-### Como atualizar
+```powershell
+RushLauncher.exe -setup "D:\path\to\package"
+```
 
-O launcher procura novas versões ao abrir (e no botão **Verificar atualizações**). Se você aceitar, ele baixa o zip, confere o SHA-256, fecha, instala e abre de novo. Configurações, perfis, saves, fotos, shaders e os arquivos do jogo são mantidos. Para atualizar à mão, extraia o zip novo por cima da pasta antiga.
+### Updating
 
-## Controles
+The launcher checks for updates on startup and through the **Check for Updates** button. If you accept an update, it downloads the ZIP archive, verifies its SHA-256 hash, closes itself, installs the update, and restarts.
 
-Controles de Xbox (XInput) funcionam direto. O teclado também funciona como um controle de Xbox, ao mesmo tempo que o controle de verdade, e só é lido enquanto a janela do jogo está em foco.
+Your settings, profiles, saves, photos, shaders, and game files are preserved.
 
-### Mapeamento padrão do teclado
+To update manually, simply extract the new ZIP archive over the existing launcher folder.
 
-| Ação no jogo | Botão do controle | Tecla 1 | Tecla 2 |
+## Controls
+
+Xbox controllers (XInput) work out of the box.
+
+The keyboard also works as an Xbox controller, alongside a physical controller. Keyboard input is only registered while the game window is focused.
+
+### Default Keyboard Mapping
+
+| In-game Action | Controller Button | Key 1 | Key 2 |
 |---|---|---|---|
-| Acelerar | RT | W | ↑ |
-| Frear e ré | LT | S | ↓ |
-| Esquerda / direita | Analógico esquerdo | A / D | ← / → |
-| Cima / baixo (menus) | Analógico esquerdo | W / S | ↑ / ↓ |
-| Provocações | Direcional ↑ / ↓ / ← / → | 1 / 2 / 3 / 4 | — |
-| Confirmar | A | Enter | Espaço |
-| Voltar | B | Esc | Backspace |
+| Accelerate | RT | W | ↑ |
+| Brake / Reverse | LT | S | ↓ |
+| Steer left / right | Left Stick | A / D | ← / → |
+| Navigate menus (up / down) | Left Stick | W / S | ↑ / ↓ |
+| Taunts | D-pad ↑ / ↓ / ← / → | 1 / 2 / 3 / 4 | — |
+| Confirm | A | Enter | Space |
+| Back | B | Esc | Backspace |
 | — | X | X | — |
 | — | Y | Y | — |
 | — | LB / RB | Q / E | — |
 | — | View | Tab | — |
-| Pausa | Menu | F1 | — |
-| — | L3 / R3 (clique dos analógicos) | sem tecla | — |
-| — | Analógico direito (← → ↑ ↓) | J / L / I / K | — |
+| Pause | Menu | F1 | — |
+| — | L3 / R3 (stick clicks) | No key assigned | — |
+| — | Right Stick (← → ↑ ↓) | J / L / I / K | — |
 
-W e S aparecem duas vezes de propósito: a mesma tecla acelera (ou freia) na corrida e anda pelos menus. O direcional tem teclas próprias porque, na corrida, ele abre a lista de provocações.
+W and S are intentionally assigned to two different actions: they accelerate and brake during races, but also navigate menus.
 
-### Trocando as teclas
+The D-pad has its own dedicated keys because it opens the taunt menu during races.
 
-Na aba **Controles** do launcher:
+### Changing Key Bindings
 
-1. Escolha a ação na lista.
-2. Clique em **Trocar tecla 1** ou **Trocar tecla 2** (ou dê dois cliques na linha) e aperte a tecla nova. Clique em **Cancelar** para desistir.
-3. **Limpar as teclas da ação** deixa a ação sem tecla. **Restaurar o padrão** volta tudo para a tabela acima.
+In the launcher's **Controls** tab:
 
-Cada ação aceita duas teclas, e uma tecla pode servir para mais de uma ação. As mudanças são salvas na hora (`onrush.ini`, seção `[Keyboard]`) e valem a partir do próximo **JOGAR**. F11 e F12 não podem ser usadas, porque são atalhos do jogo.
+1. Select the action you want to rebind from the list.
+2. Click **Change Key 1** or **Change Key 2** (or double-click the row), then press the new key. Click **Cancel** to abort.
+3. **Clear Action Keys** removes all key bindings for that action. **Restore Defaults** resets everything to the mappings listed above.
 
-### Atalhos
+Each action supports two key bindings, and the same key can be assigned to multiple actions.
 
-| Atalho | Ação |
+Changes are saved immediately to `onrush.ini` (in the `[Keyboard]` section) and take effect the next time you click **PLAY**.
+
+F11 and F12 cannot be assigned because they are reserved for in-game shortcuts.
+
+### Shortcuts
+
+| Shortcut | Action |
 |---|---|
-| **F12** | Foto sem interface (pasta `fotos\`) |
-| **F11** | Salva os próximos 12 quadros como BMP (útil para reportar falhas de imagem) |
-| **Alt+Enter** | Alterna entre janela e tela cheia sem bordas |
-| **Alt+F4** | Fecha o jogo |
+| **F12** | Takes a screenshot without the HUD (saved in the `photos\` folder) |
+| **F11** | Saves the next 12 frames as BMP images (useful for reporting visual glitches) |
+| **Alt+Enter** | Switches between windowed mode and borderless fullscreen |
+| **Alt+F4** | Closes the game |
 
-## Configurações
+## Settings
 
 <details>
-<summary>Opções do launcher (aba <b>Configurações</b>)</summary>
+<summary>Launcher Options (<b>Settings</b> tab)</summary>
 
-| Opção | Escolhas | Padrão |
+| Option | Available Choices | Default |
 |---|---|---|
-| Resolução | 1280 × 720, 1920 × 1080, 2560 × 1440, 3840 × 2160 | 1920 × 1080 |
-| Modo de tela | Sem bordas, Janela, Tela cheia | Sem bordas |
-| Sincronização vertical (VSync) | Ligada ou desligada | Ligada |
-| Idioma do texto | Automático (sistema) ou um idioma do jogo | Automático |
-| Idioma da voz | Igual ao texto ou um idioma do jogo | Igual ao texto |
-| Pular introdução | Pula a tela legal e os logos | Desligado |
-| Fotos do modo foto (F12) | PNG (maior qualidade) ou JPG (mais leve) | PNG |
-| Discord Rich Presence | Mostra que você está jogando ONRUSH | Ligado |
-| Pasta do jogo / Pasta de saves | Qualquer pasta | Pasta do launcher |
-| Idioma do launcher | Português, English, Español | Português |
-| Tema do launcher | Escuro ou Claro (muda na hora) | Escuro |
-| Minimizar o launcher ao jogar | O launcher minimiza quando o jogo abre e volta quando ele fecha | Desligado |
+| Resolution | 1280 × 720, 1920 × 1080, 2560 × 1440, 3840 × 2160 | 1920 × 1080 |
+| Display Mode | Borderless, Windowed, Fullscreen | Borderless |
+| Vertical Sync (VSync) | Enabled or disabled | Enabled |
+| Text Language | Automatic (system language) or any supported in-game language | Automatic |
+| Voice Language | Same as text or any supported in-game language | Same as text |
+| Skip Intro | Skips the legal screen and logos | Disabled |
+| Photo Mode Image Format (F12) | PNG (higher quality) or JPG (smaller files) | PNG |
+| Discord Rich Presence | Shows that you're playing ONRUSH | Enabled |
+| Game Folder / Save Folder | Any folder | Launcher folder |
+| Launcher Language | Português, English, Español | Português |
+| Launcher Theme | Dark or Light (applies immediately) | Dark |
+| Minimize Launcher While Playing | Minimizes the launcher when the game starts and restores it when the game closes | Disabled |
 
-| Opção avançada | Para que serve |
+| Advanced Option | Description |
 |---|---|
-| Camada de depuração do Direct3D 12 | Diagnóstico de erros gráficos (deixa o jogo mais lento) |
-| Modo de depuração | Log completo e capturas BMP de quadros, para reportar problemas |
+| Direct3D 12 Debug Layer | Helps diagnose graphics issues (may reduce performance) |
+| Debug Mode | Full logging and BMP frame captures for reporting issues | |
 
-A aba **Perfis** cria, renomeia e exclui perfis (o nome do perfil é o nome do jogador). Cada perfil tem dois interruptores, aplicados só enquanto o jogo roda (o save não é alterado): **Desbloquear cosméticos** e **Desbloquear tudo (cosméticos e eventos)**.
+The **Profiles** tab lets you create, rename, and delete profiles (the profile name is used as the player name).
+
+Each profile has two toggles that are applied only while the game is running and do not modify the save file:
+
+- **Unlock Cosmetics**
+- **Unlock Everything (Cosmetics and Events)**
 
 </details>
 
-## Dicas
+## Tips
 
-- Deixe a primeira preparação de shaders terminar. Com **Pular**, o jogo abre antes, mas pode faltar parte da imagem até o próximo JOGAR.
-- Guarde a sua cópia do jogo no mesmo disco do launcher: os atalhos e o patch ficam instantâneos.
-- Depois de atualizar o driver de vídeo, o primeiro JOGAR remonta o cache de pipelines (alguns segundos).
-- A tela cheia sem bordas é a mais estável. Use **Alt+Enter** para trocar sem fechar o jogo.
+- Let the initial shader preparation finish. Using **Skip** launches the game sooner, but some visual effects may be missing until the next time you click **PLAY**.
+- Keep your game copy on the same drive as the launcher. This makes junction creation and patching much faster.
+- After updating your graphics drivers, the first launch rebuilds the pipeline cache (this takes a few seconds).
+- Borderless fullscreen is the most stable display mode. Use **Alt+Enter** to switch modes without closing the game.
 
-## Perguntas frequentes e problemas
+## FAQ & Troubleshooting
 
-**O jogo não vem junto?** Não. Você precisa da sua própria cópia do pacote de Xbox One. O projeto não distribui nada do jogo.
+**Does the game come bundled with the launcher?**
 
-**Funciona com a versão 1.0.64980.34?** Funciona depois do patch 1.80.100.100, que o launcher aplica sozinho se você indicar a pasta do patch.
+No. You must provide your own copy of the Xbox One game package. The project does not distribute any game files.
 
-**A preparação de shaders vai rodar toda vez?** Não. Ela roda na primeira vez, quando os pacotes do jogo mudam ou quando uma versão nova do launcher traz um tradutor corrigido. Nos outros casos, o JOGAR abre o jogo em cerca de 1 segundo.
+**Does it work with version 1.0.64980.34?**
 
-**Partes da imagem estão erradas ou faltando.** Alguns efeitos ainda não são traduzidos corretamente (veja [Próximos passos](#próximos-passos)). Reporte com uma captura: **F11** salva 12 quadros seguidos.
+Yes, after applying the 1.80.100.100 patch. The launcher handles this automatically if you provide the update folder.
 
-| O quê | Onde fica (pasta do launcher) |
+**Will shader preparation run every time I launch the game?**
+
+No. It runs the first time, whenever the game packages change, or when a new launcher version includes a corrected translator. Otherwise, clicking **PLAY** launches the game in about one second.
+
+**Some visual elements are missing or rendered incorrectly.**
+
+Some graphical effects are not yet translated correctly (see the [Roadmap](#roadmap)). If you encounter a visual issue, press **F11** to save 12 consecutive frames.
+
+| File | Location (Launcher Folder) |
 |---|---|
-| Log do launcher | `onrush_launcher.log` |
-| Log do jogo e da ponte gráfica | `onrush_d3d12_x.log` (a sessão anterior fica em `*.prev.log`) |
-| Configurações | `onrush.ini` |
-| Saves | `save\<jogador>\` (ou a pasta de saves escolhida) |
-| Fotos | `fotos\` |
-| Shaders traduzidos | `shaders\translated\` |
+| Launcher log | `onrush_launcher.log` |
+| Game and graphics bridge log | `onrush_d3d12_x.log` (previous session: `*.prev.log`) |
+| Settings | `onrush.ini` |
+| Saves | `save\<player>\` (or your selected save folder) |
+| Photos | `photos\` |
+| Translated shaders | `shaders\translated\` |
 
-### Reportando um bug
+### Reporting a Bug
 
-1. Ligue o **Modo de depuração** nas opções avançadas e reproduza o problema.
-2. Se for um problema de imagem, aperte **F11** na hora.
-3. Abra uma [issue](https://github.com/defaultdotcfg/rushlauncher/issues) com o que aconteceu, os logs `onrush_launcher.log` e `onrush_d3d12_x.log`, as capturas `frame_*_backbuffer.bmp` e o modelo da sua GPU.
+1. Enable **Debug Mode** in the advanced settings and reproduce the issue.
+2. If the problem is graphical, press **F11** when it occurs.
+3. Open an [issue](https://github.com/defaultdotcfg/rushlauncher/issues) and include a description of what happened, the `onrush_launcher.log` and `onrush_d3d12_x.log` files, any `frame_*_backbuffer.bmp` captures, and your GPU model.
 
-## Próximos passos
+## Roadmap
 
-- Corrigir os efeitos visuais que ainda faltam ou aparecem errados (partículas, aura do Rush, efeitos de água).
-- Otimizar o desempenho e a preparação de shaders.
+- Fix visual effects that are still missing or incorrectly rendered (particles, Rush aura, water effects).
+- Improve performance and shader preparation times.
 
-Sem datas: as versões saem quando estiverem prontas.
+No release dates are planned. New versions will be released when they're ready.
 
-## Para desenvolvedores
+## For Developers
 
-### Como funciona
+### How It Works
 
-| Pasta | Conteúdo |
+| Directory | Contents |
 |---|---|
-| `src/launcher` | `RushLauncher.exe`: prepara o jogo, aplica o patch, extrai e traduz os shaders, perfis, fotos, configurações, Discord e atualização automática |
-| `src/d3d12_x` | Ponte D3D12.X (Xbox) → D3D12 de PC: PSOs, descritores, tradução de shaders, ESRAM, modo foto, música |
-| `src/kernelx`, `src/combase`, `src/EtwPlus`, `src/MMDevAPI` | Substitutos das bibliotecas do sistema do console |
-| `scripts/translator` | Tradutor GCN → HLSL (`gcn2hlsl.py`), bypass de tesselação e compilação com o DXC; `translate_all.py` é o ponto de entrada |
-| `scripts/build_translator.ps1` | Empacota o tradutor como `translator\olauncher-translator.exe` (PyInstaller) com o DXC do Windows SDK |
-| `scripts/build.ps1` | Compila tudo em `bin\` |
-| `scripts/fetch_upscalers.ps1` | Baixa (versão fixa, conferida por hash) os arquivos do AMD FidelityFX SDK (FSR 3.1/4) e do NVIDIA DLSS SDK em `deps\upscalers\`; o `build.ps1` chama sozinho |
-| `src/rl_dlss` | `rl_dlss.dll`: o DLSS fica num módulo à parte, porque o SDK da NVIDIA não é livre (ver `THIRD_PARTY.md`) |
-| `scripts/stage.ps1` | Monta a pasta jogável juntando a sua cópia do jogo com os binários |
+| `src/launcher` | `RushLauncher.exe`: prepares the game, applies patches, extracts and translates shaders, manages profiles, photos, settings, Discord integration, and automatic updates |
+| `src/d3d12_x` | D3D12.X (Xbox) → PC D3D12 graphics bridge: PSOs, descriptors, shader translation, ESRAM, photo mode, and music |
+| `src/kernelx`, `src/combase`, `src/EtwPlus`, `src/MMDevAPI` | Custom implementations of the console's system libraries |
+| `scripts/translator` | GCN → HLSL translator (`gcn2hlsl.py`), tessellation bypass, and DXC compilation; `translate_all.py` is the entry point |
+| `scripts/build_translator.ps1` | Packages the translator as `translator\launcher-translator.exe` using PyInstaller and the DXC included with the Windows SDK |
+| `scripts/build.ps1` | Builds everything into `bin\` |
+| `scripts/fetch_upscalers.ps1` | Downloads fixed, hash-verified versions of the AMD FidelityFX SDK (FSR 3.1/4) and NVIDIA DLSS SDK into `deps\upscalers\`; automatically called by `build.ps1` |
+| `src/rl_dlss` | `rl_dlss.dll`: DLSS is kept in a separate module because NVIDIA's SDK is not open source (see `THIRD_PARTY.md`) |
+| `scripts/stage.ps1` | Builds the playable directory by combining your game copy with the required binaries |
 
-A preparação de shaders tem três partes:
-1. **Extração.** O launcher lê os pacotes `dat\*.dat` (fluxos LZ4) e grava cada shader (VS, PS, CS e pares de tesselação) em `shaders\`, com o mesmo nome que a ponte usa.
-2. **Tradução.** O tradutor converte o microcódigo GCN de cada shader em HLSL e compila para DXIL com o DXC, em paralelo.
-3. **Pipelines.** O launcher monta o cache de pipelines da sua GPU.
+Shader preparation consists of three stages:
 
-### Compilando
+1. **Extraction.** The launcher reads the `dat\*.dat` packages (LZ4 streams) and extracts each shader (VS, PS, CS, and tessellation pairs) into `shaders\`, using the same names expected by the graphics bridge.
+2. **Translation.** The translator converts GCN shader microcode into HLSL and compiles it into DXIL using DXC, with parallel processing.
+3. **Pipelines.** The launcher builds the pipeline cache for your GPU.
 
-Requisitos: Visual Studio 2022 ou mais novo, com **Desenvolvimento para desktop com C++**; Windows SDK 10.0.22621 ou mais novo; e, para empacotar o tradutor, **Python 3.10+** com `pyinstaller`.
+### Building
+
+Requirements:
+
+- Visual Studio 2022 or newer, with **Desktop development with C++** installed.
+- Windows SDK 10.0.22621 or newer.
+- **Python 3.10+** with `pyinstaller`, required to package the translator.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1             # gera bin\
-powershell -ExecutionPolicy Bypass -File scripts\build_translator.ps1  # gera bin\translator\ (Python + pyinstaller)
-# opcional, sem o launcher: monta dist_game\ a partir da sua cópia
-powershell -ExecutionPolicy Bypass -File scripts\stage.ps1 -GameRoot "D:\caminho\do\pacote"
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1             # generates bin\
+powershell -ExecutionPolicy Bypass -File scripts\build_translator.ps1  # generates bin\translator\ (Python + PyInstaller)
+
+# Optional: without the launcher, stage dist_game\ from your game copy
+powershell -ExecutionPolicy Bypass -File scripts\stage.ps1 -GameRoot "D:\path\to\package"
 ```
 
-Para traduzir os shaders sem o launcher (com Python e o Windows SDK): `python scripts\translator\translate_all.py <pasta do jogo>`.
+To translate shaders without using the launcher (requires Python and the Windows SDK):
 
-### Variáveis de diagnóstico
+```powershell
+python scripts\translator\translate_all.py <game folder>
+```
 
-| Variável | Efeito |
+### Diagnostic Environment Variables
+
+| Variable | Effect |
 |---|---|
-| `ONRUSH_SKIP_INTRO=1` | Pula a tela legal e os logos |
-| `ONRUSH_NO_AUDIO=1` | Roda sem áudio |
-| `ONRUSH_VERBOSE_LOG=1` | Log completo (sem limite de linhas por mensagem) |
-| `ONRUSH_FRAME_DUMPS=1` | Capturas periódicas `frame_*_backbuffer.bmp` |
-| `ONRUSH_NO_TESS_BYPASS=1` | Desliga o bypass de tesselação |
-| `ONRUSH_SKIP_DRAW_PS=h1,h2` | Pula draws pelo hash do PS/VS |
-| `HLSLC_DXC_EXE=1` | O tradutor usa o `dxc.exe` em vez do DXC dentro do processo |
+| `ONRUSH_SKIP_INTRO=1` | Skips the legal screen and logos |
+| `ONRUSH_NO_AUDIO=1` | Runs without audio |
+| `ONRUSH_VERBOSE_LOG=1` | Enables full logging (no per-message line limit) |
+| `ONRUSH_FRAME_DUMPS=1` | Periodically captures `frame_*_backbuffer.bmp` |
+| `ONRUSH_NO_TESS_BYPASS=1` | Disables the tessellation bypass |
+| `ONRUSH_SKIP_DRAW_PS=h1,h2` | Skips draw calls based on PS/VS hashes |
+| `HLSLC_DXC_EXE=1` | Makes the translator use `dxc.exe` instead of the in-process DXC |
 
-## Créditos
+## Credits
 
-| Projeto | Para que é usado | Licença |
+| Project | Used For | License |
 |---|---|---|
-| [WinDurango](https://github.com/WinDurango/WinDurango) | Base de `src/d3d12_x` e `src/MMDevAPI` | LGPL-3.0 |
-| SlimEra (XWine1) | Base de `src/kernelx`, `src/combase` e `src/EtwPlus` | MIT |
-| [DirectXShaderCompiler](https://github.com/microsoft/DirectXShaderCompiler) | Compila os shaders traduzidos (vai no zip, em `translator\`) | NCSA + MIT; `dxil.dll` sob a licença da Microsoft que acompanha o DXC |
-| [Python](https://www.python.org) e [PyInstaller](https://pyinstaller.org) | Executam o tradutor empacotado | PSF; bootloader GPL com exceção |
+| [WinDurango](https://github.com/WinDurango/WinDurango) | Base for `src/d3d12_x` and `src/MMDevAPI` | LGPL-3.0 |
+| SlimEra (XWine1) | Base for `src/kernelx`, `src/combase`, and `src/EtwPlus` | MIT |
+| [DirectXShaderCompiler](https://github.com/microsoft/DirectXShaderCompiler) | Compiles translated shaders (included in the ZIP under `translator\`) | NCSA + MIT; `dxil.dll` is covered by the Microsoft license distributed with DXC |
+| [Python](https://www.python.org) and [PyInstaller](https://pyinstaller.org) | Run the packaged translator | PSF; GPL bootloader exception |
 
-Os textos das licenças estão em `licenses\` e, no zip, em `translator\licenses\`. Detalhes em [THIRD_PARTY.md](THIRD_PARTY.md).
+License texts are located in `licenses\` and, in the ZIP archive, in `translator\licenses\`.
 
-## Licença
+See [THIRD_PARTY.md](THIRD_PARTY.md) for more details.
 
-Distribuído sob a **GPL-3.0** (`LICENSE`), compatível com o código de terceiros acima.
+## License
 
-## Aviso legal
+Distributed under the **GPL-3.0** license (`LICENSE`), compatible with the third-party code listed above.
 
-ONRUSH é marca registrada da Codemasters e da Electronic Arts. Xbox e Direct3D são marcas da Microsoft. Este projeto não é afiliado, patrocinado nem endossado por nenhuma delas. Nenhum arquivo do jogo ou do software do sistema do Xbox One está incluído: o código-fonte contém só o necessário para interoperar com eles (layouts de funções e estruturas, mapeamentos e hashes de shaders).
+## Legal Notice
 
-## Notas
+ONRUSH is a registered trademark of Codemasters and Electronic Arts. Xbox and Direct3D are trademarks of Microsoft.
 
-O port está sendo desenvolvido e testado com:
+This project is not affiliated with, sponsored by, or endorsed by any of these companies.
+
+No Xbox One game files or system software files are included. The source code contains only what is necessary for interoperability (function and structure layouts, mappings, and shader hashes).
+
+## Notes
+
+The port is currently being developed and tested on the following hardware:
 
 - Ryzen 7 5700
 - NVIDIA RTX 3060 (12 GB)
-- 40 GB de RAM (DDR4)
+- 40 GB RAM (DDR4)
 
-Espere melhores otimizações e ajustes na compilação de shaders nas próximas versões.
+Further performance optimizations and improvements to shader compilation are expected in future releases.

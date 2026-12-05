@@ -250,6 +250,12 @@ Requirements:
 - Windows SDK 10.0.22621 or newer.
 - **Python 3.10+** with `pyinstaller`, required to package the translator.
 
+Install the PyInstaller on powershell:
+```bash
+python -m pip install pyinstaller
+```
+
+And make this command to compile the source code:
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\build.ps1             # generates bin\
 powershell -ExecutionPolicy Bypass -File scripts\build_translator.ps1  # generates bin\translator\ (Python + PyInstaller)

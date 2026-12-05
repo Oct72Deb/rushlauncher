@@ -1,5 +1,13 @@
 # Changelog
 
+## Próxima versão
+
+### Correções
+- Com o jogo instalado nos discos D:, S: ou T:, os saves, as fotos e o registro voltam a ser gravados (resolve o erro ao salvar).
+- O launcher volta a aceitar cópias do jogo que ainda não têm a atualização final e oferece a atualização, em vez de dizer que a pasta não tem o ONRUSH.
+- Corrigido o jogo fechando ao entrar no modo foto ou ao trocar a qualidade gráfica.
+- Em notebooks com duas placas de vídeo, o jogo agora usa a placa dedicada (resolve a tela branca).
+
 ## v0.3.2 — diagnóstico gráfico mais completo
 
 **Como atualizar:** o próprio launcher oferece a atualização. Também dá para descompactar este zip por cima da pasta atual.

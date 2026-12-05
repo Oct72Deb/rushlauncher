@@ -501,10 +501,10 @@ static bool RelinkGameCopy(HWND hwnd, const wchar_t *gameDir)
     for (;;)
     {
         if (!PickFolder(hwnd, T(S_PICK_GAME), dir)) return false;
-        if (FindGameCopy(dir, mount, root) && _wcsicmp(mount, gameDir) != 0 && GameAssetsReachable(mount)) break;
+        if (FindGameCopy(dir, mount, root) && _wcsicmp(mount, gameDir) != 0 && GamePacksReachable(mount)) break;
         if (MessageBoxW(hwnd, T(S_BAD_DIR), L"ONRUSH", MB_ICONWARNING | MB_YESNO) != IDYES) return false;
     }
-    if (GameCopyVersion(mount) != kFinalVersion && !OfferGamePatch(hwnd, mount, root)) return false;
+    if (!GameCopyIsFinal(mount) && !OfferGamePatch(hwnd, mount, root)) return false;
     std::wstring err;
     if (!SetupGameFolder(mount, root, gameDir, err))
     {
@@ -513,7 +513,7 @@ static bool RelinkGameCopy(HWND hwnd, const wchar_t *gameDir)
         return false;
     }
     LogPrintf(L"[Setup] %ls ligado de novo à cópia em %ls\r\n", gameDir, root);
-    return GameAssetsReachable(gameDir);
+    return GamePacksReachable(gameDir);
 }
 
 static bool EnsureFinalGameVersion(HWND hwnd, const wchar_t *gameDir)
@@ -522,22 +522,27 @@ static bool EnsureFinalGameVersion(HWND hwnd, const wchar_t *gameDir)
     bool haveSrc = SourceCopyOf(gameDir, mount, root);
     std::wstring ver = GameCopyVersion(gameDir);
     if (ver.empty() && haveSrc) ver = GameCopyVersion(mount);
-    if (ver == kFinalVersion) return true;
-    if (ver.empty())
+    // The update's pack index (dat\index\dat.ndx, the one the game reads) is part of the final version too:
+    // a base copy only has dat\dat.ndx.
+    const bool indexed = FileExistsIn(gameDir, L"dat\\index\\dat.ndx");
+    if (ver == kFinalVersion && indexed) return true;
+    if (ver.empty() && indexed)
     {   // no appxmanifest.xml anywhere: nothing to compare with
         LogPrintf(L"[Setup] versão do jogo desconhecida (sem appxmanifest.xml em %ls)\r\n", gameDir);
         return true;
     }
-    LogPrintf(L"[Setup] o jogo em %ls é a versão %ls; o port precisa da %ls\r\n", gameDir, ver.c_str(), kFinalVersion);
+    if (ver.empty()) ver = L"?";
+    LogPrintf(L"[Setup] o jogo em %ls é a versão %ls%ls; o port precisa da %ls\r\n", gameDir, ver.c_str(),
+              indexed ? L"" : L" (sem dat\\index\\dat.ndx)", kFinalVersion);
     if (!haveSrc)
     {
         swprintf_s(msg, 1024, T(S_OLD_GAME), ver.c_str(), kFinalVersion);
         if (MessageBoxW(hwnd, msg, L"ONRUSH", MB_ICONWARNING | MB_OKCANCEL) != IDOK || !AskGameFolder(hwnd)) return false;
         ReadUiIntoConfig(); SaveIni();
         RefreshGameDirStatus(hwnd);
-        return GameCopyVersion(g_gameDirShown) == kFinalVersion;
+        return GameCopyIsFinal(g_gameDirShown);
     }
-    if (GameCopyVersion(mount) != kFinalVersion && !OfferGamePatch(hwnd, mount, root)) return false;
+    if (!GameCopyIsFinal(mount) && !OfferGamePatch(hwnd, mount, root)) return false;
     std::wstring err;
     if (!SetupGameFolder(mount, root, gameDir, err))
     {
@@ -547,7 +552,7 @@ static bool EnsureFinalGameVersion(HWND hwnd, const wchar_t *gameDir)
     }
     ver = GameCopyVersion(gameDir);
     LogPrintf(L"[Setup] jogo em %ls agora na versão %ls\r\n", gameDir, ver.c_str());
-    return ver == kFinalVersion;
+    return GameCopyIsFinal(gameDir);
 }
 
 static void FillRound(HDC hdc, RECT r, int rad, COLORREF fill, COLORREF border)
@@ -1128,7 +1133,7 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
                 if (_wcsicmp(argv[i], L"-setup") != 0) continue;
                 wchar_t sm[MAX_PATH], sr[MAX_PATH]; std::wstring err;
                 if (!FindGameCopy(argv[i + 1], sm, sr)) LogPrintf(L"[Setup] cópia do jogo não encontrada em %ls\r\n", argv[i + 1]);
-                else if (GameCopyVersion(sm) != kFinalVersion && !OfferGamePatch(hwnd, sm, sr)) LogPrintf(L"[Setup] cópia não está na versão %ls\r\n", kFinalVersion);
+                else if (!GameCopyIsFinal(sm) && !OfferGamePatch(hwnd, sm, sr)) LogPrintf(L"[Setup] cópia não está na versão %ls\r\n", kFinalVersion);
                 else if (!SetupGameFolder(sm, sr, g_exeDir, err)) LogPrintf(L"[Setup] falhou: %ls\r\n", err.c_str());
                 else
                 {
@@ -1413,7 +1418,7 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
                 ReadUiIntoConfig(); SaveIni();
                 RefreshGameDirStatus(hwnd);
             }
-            if (!GameAssetsReachable(g_gameDirShown) && !RelinkGameCopy(hwnd, g_gameDirShown)) return 0;
+            if (!GamePacksReachable(g_gameDirShown) && !RelinkGameCopy(hwnd, g_gameDirShown)) return 0;
             if (!EnsureFinalGameVersion(hwnd, g_gameDirShown)) return 0;
             if (FileExistsIn(g_gameDirShown, L"game_release_xbox.exe") &&
                 (!FileExistsIn(g_gameDirShown, L"onrush-pc.exe") || GameExeOutdated(g_gameDirShown) || GameExeIconStale(g_gameDirShown)) && BrandGameExe(g_gameDirShown))

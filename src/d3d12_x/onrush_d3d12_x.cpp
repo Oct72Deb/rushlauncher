@@ -20,7 +20,7 @@
 #include <activation.h>
 #include <d3d12.h>
 #include <d3d12sdklayers.h>
-#include <dxgi1_4.h>
+#include <dxgi1_6.h>
 #include <dxgidebug.h>
 #include <era.h>
 #include <eventtoken.h>
@@ -11074,6 +11074,34 @@ static void LogGpuInfo(ID3D12Device *dev) {
            o1.WaveLaneCountMin, o1.WaveLaneCountMax);
 }
 
+// The console has one GPU, so the game passes no adapter. D3D12 then takes the first adapter, which on a
+// laptop with two GPUs is usually the integrated one (players saw a white screen until they forced the
+// dedicated GPU in Windows). Ask DXGI for the high-performance hardware adapter instead.
+static IDXGIAdapter1 *PickGameAdapter() {
+  typedef HRESULT(WINAPI * PFN_F1)(REFIID, void **);
+  HMODULE dxgi = GetModuleHandleW(L"dxgi.dll");
+  if (!dxgi) dxgi = LoadLibraryW(L"dxgi.dll");
+  PFN_F1 create = dxgi ? (PFN_F1)GetProcAddress(dxgi, "CreateDXGIFactory1") : nullptr;
+  IDXGIFactory6 *f6 = nullptr;
+  if (!create || FAILED(create(__uuidof(IDXGIFactory6), (void **)&f6)) || !f6) return nullptr;
+  IDXGIAdapter1 *pick = nullptr;
+  IDXGIAdapter1 *a = nullptr;
+  for (UINT i = 0; !pick && SUCCEEDED(f6->EnumAdapterByGpuPreference(i, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE,
+                                                                      __uuidof(IDXGIAdapter1), (void **)&a)); ++i) {
+    DXGI_ADAPTER_DESC1 d = {};
+    if (SUCCEEDED(a->GetDesc1(&d)) && !(d.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) &&
+        SUCCEEDED(D3D12CreateDevice(a, D3D_FEATURE_LEVEL_11_0, __uuidof(ID3D12Device), nullptr))) {
+      log_line("[gpu] adapter %u (high performance): %ls\r\n", i, d.Description);
+      pick = a;
+    } else {
+      a->Release();
+    }
+    a = nullptr;
+  }
+  f6->Release();
+  return pick;
+}
+
 EXTERN_C HRESULT WINAPI OnRushD3D12XboxCreateDevice(void *pAdapter,
                                                     const void *pParameters,
                                                     const IID *riid,
@@ -11154,8 +11182,10 @@ EXTERN_C HRESULT WINAPI OnRushD3D12XboxCreateDevice(void *pAdapter,
   }
 
   // Attempt to create real D3D12 device
-  HRESULT hr = D3D12CreateDevice(static_cast<IUnknown *>(pAdapter),
+  IDXGIAdapter1 *picked = pAdapter ? nullptr : PickGameAdapter();
+  HRESULT hr = D3D12CreateDevice(picked ? static_cast<IUnknown *>(picked) : static_cast<IUnknown *>(pAdapter),
                                  D3D_FEATURE_LEVEL_11_0, *riid, ppDevice);
+  if (picked) picked->Release();
   log_line("  -> D3D12CreateDevice returned hr=0x%08lX, ppDevice=%p\r\n",
            (unsigned long)hr, ppDevice ? *ppDevice : nullptr);
   if (FAILED(hr)) {

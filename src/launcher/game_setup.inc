@@ -122,10 +122,11 @@ static std::wstring JunctionTarget(const wchar_t *link)
     return sub.compare(0, 4, L"\\??\\") ? sub : sub.substr(4);
 }
 
-// The game's packs can be read from the folder (the dat junction leads to a copy that still exists).
-static bool GameAssetsReachable(const wchar_t *dir)
+// The game's packs can be read from the folder (the dat junction leads to a copy that still exists). The pack
+// index is dat\dat.ndx in the base game and dat\index\dat.ndx once the copy has the final update.
+static bool GamePacksReachable(const wchar_t *dir)
 {
-    return FileExistsIn(dir, L"dat\\index\\dat.ndx");
+    return FileExistsIn(dir, L"dat\\index\\dat.ndx") || FileExistsIn(dir, L"dat\\dat.ndx");
 }
 
 // ---- VS_VERSIONINFO builder (same layout as scripts/brand_exe.py) ---------------------------
@@ -318,6 +319,13 @@ static std::wstring GameCopyVersion(const wchar_t *mount)
     std::wstring out;
     while (*v && *v != '"' && out.size() < 32) out += (wchar_t)*v++;
     return out;
+}
+
+// The copy is the final version: its manifest says so and it has the update's pack index, the one the game
+// reads (dat:index/dat.ndx).
+static bool GameCopyIsFinal(const wchar_t *mount)
+{
+    return GameCopyVersion(mount) == kFinalVersion && FileExistsIn(mount, L"dat\\index\\dat.ndx");
 }
 
 static bool PatchReadFile(const wchar_t *path, std::vector<BYTE> &out)
@@ -528,6 +536,7 @@ static bool OfferGamePatch(HWND hwnd, const wchar_t *mount, const wchar_t *root)
     SetForegroundWindow(top);
     std::wstring now = GameCopyVersion(mount);
     if (job.ok && now != kFinalVersion) job.err = L"a cópia ficou na versão " + now + L" (esperado " + kFinalVersion + L")";
+    else if (job.ok && !GameCopyIsFinal(mount)) job.err = L"a cópia ficou sem dat\\index\\dat.ndx";
     if (job.err.empty())
     {   // the copy is final now: the old versions (.pre_gdiff, only needed to resume) would just take space
         int gone = 0;
@@ -555,7 +564,7 @@ static bool OfferGameSetup(HWND hwnd, const wchar_t *dir)
     // only the final version is supported: an older copy is updated with the patch first
     std::wstring ver = GameCopyVersion(mount);
     LogPrintf(L"[Setup] cópia do jogo: versão %ls\r\n", ver.empty() ? L"desconhecida" : ver.c_str());
-    if (ver != kFinalVersion && !OfferGamePatch(hwnd, mount, root)) return false;
+    if (!GameCopyIsFinal(mount) && !OfferGamePatch(hwnd, mount, root)) return false;
     swprintf_s(msg, 1024, T(S_SETUP_ASK), root, g_exeDir);
     if (MessageBoxW(hwnd, msg, L"ONRUSH", MB_ICONQUESTION | MB_YESNO) != IDYES) return false;
     HCURSOR old = SetCursor(LoadCursor(nullptr, IDC_WAIT));

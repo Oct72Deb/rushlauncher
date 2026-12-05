@@ -464,12 +464,36 @@ static void LogKey(const char *key, uint32_t h, const uint8_t *e, uint8_t flag) 
   else log_line("%s[cfg] %s = (none) (f%u)\r\n", "", key, flag);
 }
 
+// The profile reload (exe+0x174880) reads every Memory/* key through wrappers that use the entry without a
+// null check (exe+0x134554: `vmovss xmm0,[rax+4]`). Every QualityConfig defines them, yet two player reports
+// (photo mode / graphics change at 2560x1440) crashed there on Memory/DisplayToHistoryScale. The last entry
+// the game returned for each Memory/* key is kept, so a lookup that comes back empty gets the value in use
+// instead of a crash, and the log says which profile was being loaded (exe+0x13F6990) and which key it missed.
+struct CfgKeep { volatile LONG hash; uint32_t e[4]; };
+static CfgKeep g_keep[256];
+static uint8_t *KeepMemoryKey(const char *key, uint32_t h, uint8_t *e) {
+  if (strncmp(key, "Memory/", 7) != 0) return e;
+  for (uint32_t i = 0; i < _countof(g_keep); ++i) {
+    CfgKeep &k = g_keep[(h + i) & (_countof(g_keep) - 1)];
+    LONG cur = e ? InterlockedCompareExchange(&k.hash, (LONG)h, 0) : k.hash;
+    if (cur == 0 && !e) return e;  // never seen
+    if (cur != 0 && cur != (LONG)h) continue;
+    if (e) { memcpy(k.e, e, sizeof(k.e)); return e; }
+    static volatile LONG s_logged = 0;
+    if (InterlockedIncrement(&s_logged) <= 16)
+      log_line("[gfx] WARNING: config '%.63s' has no %s; the value in use is kept\r\n", (const char *)g_exe + 0x013F6990, key);
+    return (uint8_t *)k.e;
+  }
+  return e;
+}
+
 static uint8_t *HookCfgGet(void *db, const char *key, uint8_t flag) {
   uint8_t *e = g_trueCfgGet(db, key, flag);
   if (!key) return e;
   static const bool s_log = GetEnvironmentVariableA("ONRUSH_LOG_CFGKEYS", nullptr, 0) > 0;
-  uint32_t h = 0;
-  if (s_log) { h = KeyHash(key); LogKey(key, h, e, flag); }
+  uint32_t h = KeyHash(key);
+  if (s_log) LogKey(key, h, e, flag);
+  e = KeepMemoryKey(key, h, e);
   if (!g_ruleCount) return e;
   Rule rule = {};
   bool hit = false;
@@ -490,7 +514,6 @@ static uint8_t *HookCfgGet(void *db, const char *key, uint8_t flag) {
   } else {
     value = (uint32_t)(int32_t)rule.f;
   }
-  if (!h) h = KeyHash(key);
   for (uint32_t i = 0; i < _countof(g_slots); ++i) {
     CfgSlot &s = g_slots[(h + i) & (_countof(g_slots) - 1)];
     LONG cur = InterlockedCompareExchange(&s.hash, (LONG)h, 0);

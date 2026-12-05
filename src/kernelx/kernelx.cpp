@@ -852,11 +852,18 @@ static std::wstring VirtualizePath(LPCWSTR lpPath) {
     if (path[i] == L'/')
       path[i] = L'\\';
   }
-  // Strip virtual Durango drive letters (T:, D:, S:, GAME:)
+  // Strip virtual Durango drive letters (T:, D:, S:, GAME:). The same letters are real drives on a PC
+  // (a game installed in D:\Games\...): a path inside a folder that exists on this PC is a real path and
+  // is kept. The console's own paths are files at the drive root (d:\callHistoryJson.tmp, T:\...).
   if ((path.size() >= 3 &&
        (path[0] == L'T' || path[0] == L't' || path[0] == L'D' ||
         path[0] == L'd' || path[0] == L'S' || path[0] == L's') &&
        path[1] == L':' && path[2] == L'\\')) {
+    size_t slash = path.find_last_of(L'\\');
+    if (slash > 2) {
+      DWORD a = GetFileAttributesW(path.substr(0, slash).c_str());
+      if (a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY)) return path;
+    }
     path = path.substr(3);
   } else if (path.size() >= 6 && _wcsnicmp(path.c_str(), L"GAME:\\", 6) == 0) {
     path = path.substr(6);
